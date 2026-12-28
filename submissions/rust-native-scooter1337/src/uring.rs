@@ -12,6 +12,7 @@ use std::{
     sync::{atomic::{AtomicU16, Ordering}, mpsc::{self, TrySendError}},
     time::{Duration, Instant},
 };
+use units::limits;
 
 const MAX_WORKERS: usize = 8;
 const CQ_BATCH: usize = 2048;
@@ -76,7 +77,7 @@ impl Buffer {
         if needed <= self.cap as usize {
             return;
         }
-        assert!(needed <= 4 * 1024 * 1024);
+        assert!(needed <= 4 * limits::MIB);
         let cap = needed.max(4096).next_power_of_two();
         let layout = Layout::from_size_align(cap, 8).unwrap();
         // Both allocation paths use the same alignment and allocator. No caller

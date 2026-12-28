@@ -13,15 +13,16 @@ use std::{
     thread::{self, JoinHandle, Thread},
     time::{Duration, Instant},
 };
+use units::limits;
 
 // Two 8,192-job queues and one 1,024-job batch permit at most 68 MiB
 // of small-buffer capacity. Charging all excess caps outstanding requests
 // at 100 MiB while the usual small writes need no counter updates.
 const SMALL_REQUEST: usize = 4096;
-const REQUEST_BYTES: usize = 32 * 1024 * 1024;
+const REQUEST_BYTES: usize = 32 * limits::MIB;
 const QUEUE_JOBS: usize = 8192;
 const BATCH_JOBS: usize = 1024;
-const _: () = assert!((2 * QUEUE_JOBS + BATCH_JOBS) * SMALL_REQUEST + REQUEST_BYTES <= 100 * 1024 * 1024);
+const _: () = assert!((2 * QUEUE_JOBS + BATCH_JOBS) * SMALL_REQUEST + REQUEST_BYTES <= 100 * limits::MIB);
 
 #[derive(Default)]
 pub(crate) struct WriteJob {

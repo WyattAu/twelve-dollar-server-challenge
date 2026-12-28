@@ -1,5 +1,6 @@
 use crate::db::{TvccFeedResult, TvccSinglePostResult};
 use crate::sys::{CLOCK_REALTIME, clock_gettime, timespec, word_has_json_special};
+use units::time;
 
 pub(crate) const DIGIT_PAIRS: &[u8; 200] = b"\
 0001020304050607080910111213141516171819\
@@ -362,8 +363,8 @@ pub fn format_utc_iso_ms_from(ts: timespec) -> [u8; 24] {
     let secs = ts.tv_sec.max(0) as u64;
     let millis = (ts.tv_nsec.max(0) as u64 / 1_000_000) % 1000;
 
-    let days = (secs / 86_400) as i64;
-    let rem = secs % 86_400;
+    let days = (secs / time::SECS_PER_DAY) as i64;
+    let rem = secs % time::SECS_PER_DAY;
     let hour = (rem / 3600) as usize;
     let min = ((rem % 3600) / 60) as usize;
     let sec = (rem % 60) as usize;

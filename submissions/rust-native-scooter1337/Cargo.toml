@@ -12,6 +12,7 @@ itoa = "=1.0.18"
 base64 = "=0.22.1"
 sha2 = "=0.10.9"
 hmac = "=0.12.1"
+units-kit = "0.2"
 [dev-dependencies]
 serde = { version = "=1.0.228", features = ["derive"] }
 serde_json = { version = "=1.0.149", features = ["raw_value"] }

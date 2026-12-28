@@ -11,6 +11,7 @@ use std::{
     borrow::Cow,
     time::{Instant, SystemTime, UNIX_EPOCH},
 };
+use units::limits;
 
 pub fn number(n: u64, out: &mut Vec<u8>) {
     out.extend_from_slice(itoa::Buffer::new().format(n).as_bytes());
@@ -231,7 +232,7 @@ pub fn frame(input: &[u8]) -> Result<Parsed<'_>, ()> {
             expect_continue = req.version == Some(1);
         }
     }
-    if end > 65536 || length.is_some_and(|n| n > 1_048_576) {
+    if end > 65536 || length.is_some_and(|n| n > limits::MIB) {
         return Err(());
     }
     let (body, consumed) = if chunked {
@@ -286,7 +287,7 @@ fn chunks(input: &[u8]) -> Result<Option<(Vec<u8>, usize)>, ()> {
                 }
             }
         }
-        if size > 1_048_576 - output.len() {
+        if size > limits::MIB - output.len() {
             return Err(());
         }
         if input.len() < i + size + 2 {

@@ -7,6 +7,7 @@ use std::{
     os::fd::AsRawFd,
     time::{Duration, Instant},
 };
+use units::limits;
 
 pub struct Options {
     pub group: bool,
@@ -155,7 +156,7 @@ pub fn run(address: &str, mut app: App, options: Options) -> io::Result<()> {
     let mut events = vec![libc::epoll_event { events: 0, u64: 0 }; 256];
     let mut scratch = vec![0u8; 65536];
     let mut body = Vec::with_capacity(16384);
-    let mut arena = Vec::with_capacity(2 * 1024 * 1024);
+    let mut arena = Vec::with_capacity(2 * limits::MIB);
     let mut pending = Vec::<Pending>::with_capacity(256);
     let mut ready = VecDeque::<usize>::new();
     let mut work = Vec::with_capacity(512);
@@ -203,7 +204,7 @@ pub fn run(address: &str, mut app: App, options: Options) -> io::Result<()> {
                 .map(|ev| (ev.u64 as usize, ev.events, false)),
         );
         for &(fd, flags, buffered) in &work {
-            if arena.len() >= 4 * 1024 * 1024 {
+            if arena.len() >= 4 * limits::MIB {
                 if buffered {
                     ready.push_back(fd);
                 }
@@ -430,8 +431,8 @@ pub fn run(address: &str, mut app: App, options: Options) -> io::Result<()> {
             }
             last_sweep = now;
         }
-        if arena.capacity() > 8 * 1024 * 1024 {
-            arena = Vec::with_capacity(2 * 1024 * 1024);
+        if arena.capacity() > 8 * limits::MIB {
+            arena = Vec::with_capacity(2 * limits::MIB);
         }
     }
 }

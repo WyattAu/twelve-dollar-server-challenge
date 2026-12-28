@@ -5,6 +5,7 @@ edition = "2024"
 publish = false
 
 [dependencies]
+units-kit = "0.2"
 
 [profile.release]
 opt-level = 3

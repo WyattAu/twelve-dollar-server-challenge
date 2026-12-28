@@ -16,6 +16,7 @@ use std::{
     },
     time::{Duration, Instant},
 };
+use units::limits;
 
 const MAX_WORKERS: usize = 8;
 const TARGET_SLOTS: usize = MAX_WORKERS * 65535;
@@ -76,7 +77,7 @@ impl Buffer {
         if needed <= self.cap as usize {
             return;
         }
-        assert!(needed <= 4 * 1024 * 1024);
+        assert!(needed <= 4 * limits::MIB);
         let cap = needed.max(4096).next_power_of_two();
         let layout = Layout::from_size_align(cap, 8).unwrap();
         // Both allocation paths use the same alignment and allocator. No caller
@@ -969,7 +970,7 @@ pub fn run(address: &str, app: App, tuning: Tuning) -> io::Result<()> {
         let (tx, rx) = mpsc::sync_channel(1);
         std::thread::Builder::new()
             .name(format!("ring-{id}"))
-            .stack_size(1024 * 1024)
+            .stack_size(limits::MIB)
             .spawn(move || match Worker::new(fd, slots, tuning) {
                 Ok(mut w) => {
                     w.accept();
